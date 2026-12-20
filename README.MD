@@ -30,15 +30,15 @@ flowchart TD
 
 ## Demo
 
-![Chat](C:\Users\RajatJain\Downloads\order-agent\chat.png)
+![Chat](docs/chat.png)
 
-![Human approval before a refund](C:\Users\RajatJain\Downloads\order-agent\approval.png)
+![Human approval before a refund](docs/approval.png)
 
 ### Tracing and data
 
-![MLflow trace](C:\Users\RajatJain\Downloads\order-agent\trace.png)
+![MLflow trace](docs/trace.png)
 
-![Refunds table written by the agent](C:\Users\RajatJain\Downloads\order-agent\refunds_table.png)
+![Refunds table written by the agent](docs/refunds_table.png)
 
 
 
