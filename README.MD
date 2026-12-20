@@ -26,8 +26,28 @@ flowchart TD
     G -.->|traces| M[MLflow tracing]
 ```
 
-1. The user asks a question in the chat UI, which calls `/chat_stream`.
-2. The `llm` node lets Llama decide whether to answer or call a tool.
-3. Read tools run SQL on Databricks and send the result back to the LLM.
-4. A refund request pauses the graph until a human clicks Approve or Reject.
-5. Every LLM and tool call is recorded in MLflow.
+
+
+## Demo
+
+![Chat](C:\Users\RajatJain\Downloads\order-agent\chat.png)
+
+![Human approval before a refund](C:\Users\RajatJain\Downloads\order-agent\approval.png)
+
+### Tracing and data
+
+![MLflow trace](C:\Users\RajatJain\Downloads\order-agent\trace.png)
+
+![Refunds table written by the agent](C:\Users\RajatJain\Downloads\order-agent\refunds_table.png)
+
+
+
+
+## Features
+
+- Tool calling: the LLM chooses between order, customer, city and all-cities lookups, each running SQL on Unity Catalog tables
+- Conversation memory per `thread_id`
+- Human approval before any refund is issued (LangGraph `interrupt_before`)
+- Streaming responses with a Claude-style chat UI (suggested questions, formatted answers, dark mode)
+- MLflow tracing of every LLM and tool call
+- Reused SQL connection and parameterized queries

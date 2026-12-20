@@ -1,42 +1,149 @@
 <!DOCTYPE html>
-<html>
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Orders Support Agent</title>
   <style>
+    :root {
+      --bg: #faf9f5;
+      --text: #29261b;
+      --muted: #8a8678;
+      --surface: #ffffff;
+      --bubble: #f0eee6;
+      --border: #dad8cd;
+      --line: #e8e6dc;
+      --accent: #c96442;
+      --accent-hover: #b5573a;
+      --accent-soft: #d9b8aa;
+      --shadow: rgba(0, 0, 0, 0.05);
+    }
+    [data-theme="dark"] {
+      --bg: #1f1e1d;
+      --text: #ece9e1;
+      --muted: #9a968a;
+      --surface: #2b2a27;
+      --bubble: #35332f;
+      --border: #3d3b36;
+      --line: #33312d;
+      --accent: #d97757;
+      --accent-hover: #c96442;
+      --accent-soft: #6b4a3d;
+      --shadow: rgba(0, 0, 0, 0.3);
+    }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      background: #faf9f5;
-      color: #29261b;
+      background: var(--bg);
+      color: var(--text);
       font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
       height: 100vh;
       display: flex;
       flex-direction: column;
     }
     header {
-      padding: 16px 24px;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
       font-family: Georgia, "Times New Roman", serif;
       font-size: 20px;
-      border-bottom: 1px solid #e8e6dc;
     }
-    #chat {
-      flex: 1;
-      overflow-y: auto;
-      padding: 24px 16px;
+    .actions { display: flex; gap: 8px; font-family: ui-sans-serif, system-ui, sans-serif; }
+    .actions button {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 14px;
+      cursor: pointer;
     }
+    .actions button:hover { background: var(--bubble); }
+
+    #chat { flex: 1; overflow-y: auto; padding: 24px 16px; }
     .wrap { max-width: 720px; margin: 0 auto; }
-    .msg { margin: 18px 0; line-height: 1.6; font-size: 16px; white-space: pre-wrap; }
+    .msg { margin: 18px 0; line-height: 1.6; font-size: 16px; }
     .user { display: flex; justify-content: flex-end; }
     .user .bubble {
-      background: #f0eee6;
+      background: var(--bubble);
       padding: 10px 16px;
       border-radius: 18px;
       max-width: 80%;
+      white-space: pre-wrap;
     }
     .bot { font-family: Georgia, "Times New Roman", serif; font-size: 17px; }
-    .typing { color: #8a8678; font-style: italic; }
+    .bot p { margin: 0 0 10px; }
+    .bot ul, .bot ol { margin: 0 0 10px; padding-left: 24px; }
+    .bot code {
+      background: var(--bubble);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 15px;
+    }
+    .bot table {
+      border-collapse: collapse;
+      margin: 8px 0 12px;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 14px;
+    }
+    .bot th, .bot td { border: 1px solid var(--border); padding: 6px 12px; text-align: left; }
+    .bot th { background: var(--bubble); }
+
+    .status { color: var(--muted); font-style: italic; }
+    .dots::after { content: ""; animation: dots 1.4s steps(4, end) infinite; }
+    @keyframes dots {
+      0% { content: ""; }
+      25% { content: "."; }
+      50% { content: ".."; }
+      75% { content: "..."; }
+    }
+
+    .welcome { text-align: center; margin-top: 12vh; }
+    .welcome h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 400;
+      font-size: 32px;
+      margin-bottom: 6px;
+    }
+    .welcome p { color: var(--muted); margin: 0; }
+    .chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 24px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 16px;
+      padding: 10px 16px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .chip:hover { background: var(--bubble); }
+
+    .approval-card {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-top: 8px;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 15px;
+    }
+    .approval-card .title { font-weight: 600; margin-bottom: 4px; }
+    .approval-card .detail { color: var(--muted); margin-bottom: 12px; }
+    .approval { display: flex; gap: 8px; }
+    .approval button {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .approval .yes { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .approval button:disabled { opacity: 0.5; cursor: default; }
+
     footer { padding: 12px 16px 24px; }
     #box {
       max-width: 720px;
@@ -44,11 +151,11 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      background: #ffffff;
-      border: 1px solid #dad8cd;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 24px;
       padding: 8px 8px 8px 20px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      box-shadow: 0 2px 8px var(--shadow);
     }
     #q {
       flex: 1;
@@ -56,39 +163,33 @@
       outline: none;
       font-size: 16px;
       background: transparent;
-      color: #29261b;
+      color: var(--text);
     }
     #send {
       width: 36px;
       height: 36px;
       border: none;
       border-radius: 50%;
-      background: #c96442;
+      background: var(--accent);
       color: #fff;
       font-size: 18px;
       cursor: pointer;
     }
-    #send:hover { background: #b5573a; }
-    #send:disabled { background: #d9b8aa; cursor: default; }
-
-.approval { display: flex; gap: 8px; margin-top: 10px; font-family: ui-sans-serif, system-ui, sans-serif; }
-.approval button {
-  padding: 8px 16px;
-  border-radius: 8px;
-  border: 1px solid #dad8cd;
-  background: #fff;
-  cursor: pointer;
-  font-size: 14px;
-}
-.approval .yes { background: #c96442; color: #fff; border-color: #c96442; }
-.approval button:disabled { opacity: 0.5; cursor: default; }
- 
-
+    #send:hover { background: var(--accent-hover); }
+    #send:disabled { background: var(--accent-soft); cursor: default; }
   </style>
 </head>
 <body>
-  <header>Orders Support Agent</header>
+  <header>
+    <span>Orders Support Agent</span>
+    <div class="actions">
+      <button id="theme" onclick="toggleTheme()">Dark</button>
+      <button onclick="newChat()">New chat</button>
+    </div>
+  </header>
+
   <div id="chat"><div class="wrap" id="msgs"></div></div>
+
   <footer>
     <div id="box">
       <input id="q" placeholder="Ask about an order, city or customer" autocomplete="off" />
@@ -97,13 +198,79 @@
   </footer>
 
   <script>
-    const threadId = "web-" + Math.random().toString(36).slice(2);
+    let threadId = "web-" + Math.random().toString(36).slice(2);
     const msgs = document.getElementById("msgs");
     const chat = document.getElementById("chat");
     const input = document.getElementById("q");
     const btn = document.getElementById("send");
+    const themeBtn = document.getElementById("theme");
 
     input.addEventListener("keydown", e => { if (e.key === "Enter") send(); });
+
+    /* ---------- theme ---------- */
+    function applyTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      themeBtn.textContent = t === "dark" ? "Light" : "Dark";
+    }
+    function toggleTheme() {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+      try { localStorage.setItem("theme", next); } catch (e) {}
+    }
+    try { applyTheme(localStorage.getItem("theme") || "light"); } catch (e) { applyTheme("light"); }
+
+    /* ---------- tiny markdown renderer ---------- */
+    function esc(s) {
+      return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+    function inline(s) {
+      s = esc(s);
+      s = s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      s = s.replace(/`(.+?)`/g, "<code>$1</code>");
+      return s;
+    }
+    function render(text) {
+      const lines = text.split("\n");
+      let html = "", list = null, i = 0;
+      const close = () => { if (list) { html += "</" + list + ">"; list = null; } };
+      while (i < lines.length) {
+        const line = lines[i];
+        const isSep = i + 1 < lines.length &&
+          /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(lines[i + 1]);
+        if (line.trim().startsWith("|") && isSep) {
+          close();
+          const head = line.trim().replace(/^\||\|$/g, "").split("|");
+          i += 2;
+          let rows = "";
+          while (i < lines.length && lines[i].trim().startsWith("|")) {
+            const cells = lines[i].trim().replace(/^\||\|$/g, "").split("|");
+            rows += "<tr>" + cells.map(c => "<td>" + inline(c.trim()) + "</td>").join("") + "</tr>";
+            i++;
+          }
+          html += "<table><thead><tr>" + head.map(h => "<th>" + inline(h.trim()) + "</th>").join("") +
+                  "</tr></thead><tbody>" + rows + "</tbody></table>";
+          continue;
+        }
+        const ul = line.match(/^\s*[-*]\s+(.*)/);
+        const ol = line.match(/^\s*\d+\.\s+(.*)/);
+        if (ul || ol) {
+          const tag = ul ? "ul" : "ol";
+          if (list !== tag) { close(); html += "<" + tag + ">"; list = tag; }
+          html += "<li>" + inline((ul || ol)[1]) + "</li>";
+        } else if (line.trim() === "") {
+          close();
+        } else {
+          close();
+          html += "<p>" + inline(line) + "</p>";
+        }
+        i++;
+      }
+      close();
+      return html;
+    }
+
+    /* ---------- messages ---------- */
+    function scrollDown() { chat.scrollTop = chat.scrollHeight; }
 
     function addUser(text) {
       const row = document.createElement("div");
@@ -113,101 +280,174 @@
       bubble.textContent = text;
       row.appendChild(bubble);
       msgs.appendChild(row);
-      chat.scrollTop = chat.scrollHeight;
+      scrollDown();
     }
 
-    function addBot(text, cls = "") {
+    function addBot(text) {
       const row = document.createElement("div");
-      row.className = "msg bot " + cls;
-      row.textContent = text;
+      row.className = "msg bot";
+      row.innerHTML = render(text);
       msgs.appendChild(row);
-      chat.scrollTop = chat.scrollHeight;
+      scrollDown();
       return row;
     }
 
+    function addStatus(text) {
+      const row = document.createElement("div");
+      row.className = "msg bot status";
+      row.innerHTML = esc(text) + '<span class="dots"></span>';
+      msgs.appendChild(row);
+      scrollDown();
+      return row;
+    }
+
+    /* ---------- welcome ---------- */
+    const suggestions = [
+      "Where is order O005 and was it returned?",
+      "Compare revenue of Hyderabad and Mumbai",
+      "Show me all orders of Amit Shah",
+      "How much revenue did Pune make?"
+    ];
+
+    function showWelcome() {
+      msgs.innerHTML = "";
+      const w = document.createElement("div");
+      w.className = "welcome";
+      w.id = "welcome";
+      w.innerHTML = "<h1>How can I help with your orders?</h1><p>Ask about orders, cities, customers or refunds.</p>";
+      const chips = document.createElement("div");
+      chips.className = "chips";
+      suggestions.forEach(s => {
+        const c = document.createElement("button");
+        c.className = "chip";
+        c.textContent = s;
+        c.onclick = () => { input.value = s; send(); };
+        chips.appendChild(c);
+      });
+      w.appendChild(chips);
+      msgs.appendChild(w);
+    }
+
+    function newChat() {
+      threadId = "web-" + Math.random().toString(36).slice(2);
+      showWelcome();
+      input.focus();
+    }
+
+    /* ---------- approval ---------- */
     function handleAnswer(answer) {
-  if (!answer.startsWith("APPROVAL_NEEDED")) {
-    addBot(answer);
-    return;
-  }
-  const row = addBot("A refund needs your approval.\n" + answer.replace("APPROVAL_NEEDED: ", ""));
-  const box = document.createElement("div");
-  box.className = "approval";
+      if (!answer.startsWith("APPROVAL_NEEDED")) {
+        addBot(answer);
+        return;
+      }
+      const m = answer.match(/'order_id': '([^']+)', 'reason': '([^']+)'/);
+      const row = document.createElement("div");
+      row.className = "msg bot";
 
-  const yes = document.createElement("button");
-  yes.className = "yes";
-  yes.textContent = "Approve";
-  yes.onclick = () => decide(true, box);
+      const card = document.createElement("div");
+      card.className = "approval-card";
+      const title = document.createElement("div");
+      title.className = "title";
+      title.textContent = m ? "Refund for order " + m[1] : "Refund needs approval";
+      const detail = document.createElement("div");
+      detail.className = "detail";
+      detail.textContent = m ? "Reason: " + m[2] : answer.replace("APPROVAL_NEEDED: ", "");
 
-  const no = document.createElement("button");
-  no.textContent = "Reject";
-  no.onclick = () => decide(false, box);
+      const box = document.createElement("div");
+      box.className = "approval";
+      const yes = document.createElement("button");
+      yes.className = "yes";
+      yes.textContent = "Approve";
+      yes.onclick = () => decide(true, box);
+      const no = document.createElement("button");
+      no.textContent = "Reject";
+      no.onclick = () => decide(false, box);
 
-  box.appendChild(yes);
-  box.appendChild(no);
-  row.appendChild(box);
-}
+      box.appendChild(yes);
+      box.appendChild(no);
+      card.appendChild(title);
+      card.appendChild(detail);
+      card.appendChild(box);
+      row.appendChild(card);
+      msgs.appendChild(row);
+      scrollDown();
+    }
 
-async function decide(approved, box) {
-  box.querySelectorAll("button").forEach(b => b.disabled = true);
-  const typing = addBot("Processing...", "typing");
-  try {
-    const res = await fetch("/approve", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ thread_id: threadId, approved })
-    });
-    if (!res.ok) throw new Error("API error");
-    const data = await res.json();
-    typing.remove();
-    handleAnswer(data.answer);
-  } catch (err) {
-    typing.remove();
-    addBot("Error: could not process the approval");
-  }
-}
+    async function decide(approved, box) {
+      box.querySelectorAll("button").forEach(b => b.disabled = true);
+      const status = addStatus(approved ? "Issuing refund" : "Cancelling refund");
+      try {
+        const res = await fetch("/approve", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ thread_id: threadId, approved })
+        });
+        if (!res.ok) throw new Error("API error");
+        const data = await res.json();
+        status.remove();
+        handleAnswer(data.answer);
+      } catch (err) {
+        status.remove();
+        addBot("Error: could not process the approval");
+      }
+    }
 
-    
+    /* ---------- send ---------- */
     async function send() {
-  const question = input.value.trim();
-  if (!question) return;
-  addUser(question);
-  input.value = "";
-  btn.disabled = true;
-  const row = addBot("Thinking...", "typing");
-  try {
-    const res = await fetch("/chat_stream", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, thread_id: threadId })
-    });
-    if (!res.ok) throw new Error("API error");
+      const question = input.value.trim();
+      if (!question) return;
+      const w = document.getElementById("welcome");
+      if (w) w.remove();
 
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder();
-    let text = "";
-    row.classList.remove("typing");
-    row.textContent = "";
+      addUser(question);
+      input.value = "";
+      btn.disabled = true;
+      const status = addStatus("Checking your data");
 
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      text += decoder.decode(value, { stream: true });
-      row.textContent = text;
-      chat.scrollTop = chat.scrollHeight;
+      try {
+        const res = await fetch("/chat_stream", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question, thread_id: threadId })
+        });
+        if (!res.ok) throw new Error("API error");
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let text = "";
+        let row = null;
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          text += decoder.decode(value, { stream: true });
+          if (!row && text.trim()) {
+            status.remove();
+            row = addBot("");
+          }
+          if (row && !text.includes("APPROVAL_NEEDED")) {
+            row.innerHTML = render(text);
+            scrollDown();
+          }
+        }
+
+        status.remove();
+        if (text.includes("APPROVAL_NEEDED")) {
+          if (row) row.remove();
+          handleAnswer(text.slice(text.indexOf("APPROVAL_NEEDED")));
+        } else if (!row) {
+          addBot("No answer came back. Please try again.");
+        }
+      } catch (err) {
+        status.remove();
+        addBot("Error: could not reach the API");
+      }
+
+      btn.disabled = false;
+      input.focus();
     }
 
-    if (text.includes("APPROVAL_NEEDED")) {
-      row.remove();
-      handleAnswer(text.slice(text.indexOf("APPROVAL_NEEDED")));
-    }
-  } catch (err) {
-    row.remove();
-    addBot("Error: could not reach the API");
-  }
-  btn.disabled = false;
-  input.focus();
-}
+    showWelcome();
   </script>
 </body>
 </html>
