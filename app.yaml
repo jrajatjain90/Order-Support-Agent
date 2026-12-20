@@ -1,7 +1,4 @@
-
 command:
-  - "python"
-  - "-m"
   - "uvicorn"
   - "main:app"
   - "--host"
@@ -16,9 +13,7 @@ health_check:
 env:
   - name: WAREHOUSE_ID
     valueFrom: sql-warehouse
-
   - name: CATALOG
     value: "pyspark"
-
   - name: SCHEMA
     value: "pyspark.eccomerce_practice"
