@@ -5,4 +5,4 @@ __pycache__/
 mlruns/
 body.json
 test_db.py
-.vscode/
+.vscode/mlflow.db
