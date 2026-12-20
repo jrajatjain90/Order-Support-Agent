@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orders Support Agent</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #faf9f5;
+      color: #29261b;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 16px 24px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 20px;
+      border-bottom: 1px solid #e8e6dc;
+    }
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 16px;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    .msg { margin: 18px 0; line-height: 1.6; font-size: 16px; white-space: pre-wrap; }
+    .user { display: flex; justify-content: flex-end; }
+    .user .bubble {
+      background: #f0eee6;
+      padding: 10px 16px;
+      border-radius: 18px;
+      max-width: 80%;
+    }
+    .bot { font-family: Georgia, "Times New Roman", serif; font-size: 17px; }
+    .typing { color: #8a8678; font-style: italic; }
+    footer { padding: 12px 16px 24px; }
+    #box {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #dad8cd;
+      border-radius: 24px;
+      padding: 8px 8px 8px 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+    #q {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 16px;
+      background: transparent;
+      color: #29261b;
+    }
+    #send {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 50%;
+      background: #c96442;
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    #send:hover { background: #b5573a; }
+    #send:disabled { background: #d9b8aa; cursor: default; }
+
+.approval { display: flex; gap: 8px; margin-top: 10px; font-family: ui-sans-serif, system-ui, sans-serif; }
+.approval button {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid #dad8cd;
+  background: #fff;
+  cursor: pointer;
+  font-size: 14px;
+}
+.approval .yes { background: #c96442; color: #fff; border-color: #c96442; }
+.approval button:disabled { opacity: 0.5; cursor: default; }
+ 
+
+  </style>
+</head>
+<body>
+  <header>Orders Support Agent</header>
+  <div id="chat"><div class="wrap" id="msgs"></div></div>
+  <footer>
+    <div id="box">
+      <input id="q" placeholder="Ask about an order, city or customer" autocomplete="off" />
+      <button id="send" onclick="send()">↑</button>
+    </div>
+  </footer>
+
+  <script>
+    const threadId = "web-" + Math.random().toString(36).slice(2);
+    const msgs = document.getElementById("msgs");
+    const chat = document.getElementById("chat");
+    const input = document.getElementById("q");
+    const btn = document.getElementById("send");
+
+    input.addEventListener("keydown", e => { if (e.key === "Enter") send(); });
+
+    function addUser(text) {
+      const row = document.createElement("div");
+      row.className = "msg user";
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      bubble.textContent = text;
+      row.appendChild(bubble);
+      msgs.appendChild(row);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function addBot(text, cls = "") {
+      const row = document.createElement("div");
+      row.className = "msg bot " + cls;
+      row.textContent = text;
+      msgs.appendChild(row);
+      chat.scrollTop = chat.scrollHeight;
+      return row;
+    }
+
+    function handleAnswer(answer) {
+  if (!answer.startsWith("APPROVAL_NEEDED")) {
+    addBot(answer);
+    return;
+  }
+  const row = addBot("A refund needs your approval.\n" + answer.replace("APPROVAL_NEEDED: ", ""));
+  const box = document.createElement("div");
+  box.className = "approval";
+
+  const yes = document.createElement("button");
+  yes.className = "yes";
+  yes.textContent = "Approve";
+  yes.onclick = () => decide(true, box);
+
+  const no = document.createElement("button");
+  no.textContent = "Reject";
+  no.onclick = () => decide(false, box);
+
+  box.appendChild(yes);
+  box.appendChild(no);
+  row.appendChild(box);
+}
+
+async function decide(approved, box) {
+  box.querySelectorAll("button").forEach(b => b.disabled = true);
+  const typing = addBot("Processing...", "typing");
+  try {
+    const res = await fetch("http://127.0.0.1:8000/approve", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ thread_id: threadId, approved })
+    });
+    if (!res.ok) throw new Error("API error");
+    const data = await res.json();
+    typing.remove();
+    handleAnswer(data.answer);
+  } catch (err) {
+    typing.remove();
+    addBot("Error: could not process the approval");
+  }
+}
+
+    
+    async function send() {
+  const question = input.value.trim();
+  if (!question) return;
+  addUser(question);
+  input.value = "";
+  btn.disabled = true;
+  const row = addBot("Thinking...", "typing");
+  try {
+    const res = await fetch("http://127.0.0.1:8000/chat_stream", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question, thread_id: threadId })
+    });
+    if (!res.ok) throw new Error("API error");
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let text = "";
+    row.classList.remove("typing");
+    row.textContent = "";
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      text += decoder.decode(value, { stream: true });
+      row.textContent = text;
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    if (text.includes("APPROVAL_NEEDED")) {
+      row.remove();
+      handleAnswer(text.slice(text.indexOf("APPROVAL_NEEDED")));
+    }
+  } catch (err) {
+    row.remove();
+    addBot("Error: could not reach the API");
+  }
+  btn.disabled = false;
+  input.focus();
+}
+  </script>
+</body>
+</html>
