@@ -1,0 +1,9 @@
+command: ["uvicorn", "main:app"]
+
+env:
+  - name: WAREHOUSE_ID
+    valueFrom: sql-warehouse
+  - name: CATALOG
+    value: "pyspark"
+  - name: SCHEMA
+    value: "<same value as SCHEMA in your .env>"

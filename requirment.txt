@@ -5,3 +5,4 @@ databricks-langchain
 mlflow
 fastapi
 uvicorn
+databricks-sdk

@@ -152,7 +152,7 @@ async function decide(approved, box) {
   box.querySelectorAll("button").forEach(b => b.disabled = true);
   const typing = addBot("Processing...", "typing");
   try {
-    const res = await fetch("http://127.0.0.1:8000/approve", {
+    const res = await fetch("/approve", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ thread_id: threadId, approved })
@@ -176,7 +176,7 @@ async function decide(approved, box) {
   btn.disabled = true;
   const row = addBot("Thinking...", "typing");
   try {
-    const res = await fetch("http://127.0.0.1:8000/chat_stream", {
+    const res = await fetch("/chat_stream", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question, thread_id: threadId })
