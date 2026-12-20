@@ -1,4 +1,13 @@
-command: ["python", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+command:
+  - "python"
+  - "-m"
+  - "uvicorn"
+  - "main:app"
+  - "--host"
+  - "0.0.0.0"
+  - "--port"
+  - "8000"
 
 health_check:
   path: "/health"
@@ -7,7 +16,9 @@ health_check:
 env:
   - name: WAREHOUSE_ID
     valueFrom: sql-warehouse
+
   - name: CATALOG
     value: "pyspark"
+
   - name: SCHEMA
-    value: "<same value as SCHEMA in your .env>"
+    value: "pyspark.eccomerce_practice"
